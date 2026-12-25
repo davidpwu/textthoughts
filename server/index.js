@@ -102,9 +102,10 @@ app.post("/signin", handleSignIn());
 //                                    failureFlash: true })
 // );
 
-app.get("/logout", (req, res) => {
-  req.logout();
-  res.redirect("/");
+app.get("/logout", (req, res, next) => {
+  // Sessions aren't set up yet, so there may be nothing to log out of
+  if (!req.logout) return res.redirect("/");
+  req.logout((err) => (err ? next(err) : res.redirect("/")));
 });
 
 // All remaining requests return the React app, so it can handle routing
